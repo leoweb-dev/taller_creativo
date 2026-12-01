@@ -18,7 +18,7 @@
   <main>
     <!-- ===================== VISTA: DIBUJO ===================== -->
     <section id="vista-dibujo" class="vista activa">
-      <aside class="panel-herramientas">
+      <aside class="panel-herramientas panel-lateral panel-izquierdo">
         <h2>Herramientas</h2>
         <div class="grupo" id="herramientas">
           <button class="herramienta activa" data-herramienta="pincel" title="Pincel">🖌️</button>
@@ -45,7 +45,15 @@
         <h2>Grosor</h2>
         <input type="range" id="grosor" min="1" max="60" value="8">
         <span id="grosor-valor">8</span> px
+      </aside>
 
+      <div class="area-lienzo">
+        <div class="contenedor-lienzo" id="contenedor-lienzo">
+          <canvas id="lienzo" width="1200" height="800"></canvas>
+        </div>
+      </div>
+
+      <aside class="panel-herramientas panel-lateral panel-derecho">
         <h2>Sellos</h2>
         <div class="grupo" id="sellos"></div>
 
@@ -80,12 +88,6 @@
           <button id="btn-guardar-png">💾 Guardar PNG</button>
         </div>
       </aside>
-
-      <div class="area-lienzo">
-        <div class="contenedor-lienzo" id="contenedor-lienzo">
-          <canvas id="lienzo" width="900" height="600"></canvas>
-        </div>
-      </div>
     </section>
 
     <!-- ===================== VISTA: ESCRITURA ===================== -->
