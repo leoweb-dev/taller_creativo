@@ -148,6 +148,9 @@ input[type="range"] { width: 80%; }
 }
 
 /* ---------- Imágenes ---------- */
+.carpetas-imagenes { gap: 4px; margin-top: 6px; }
+.carpeta-imagenes { flex: 1 1 74px; padding: 5px 3px; font-size: .75rem; }
+.carpeta-imagenes.activa { border-color: var(--acento-oscuro); background: #ffd9cc; font-weight: bold; }
 .catalogo { margin-top: 6px; max-height: 92px; overflow-y: auto; }
 .miniatura { width: 52px; height: 52px; padding: 2px; }
 .miniatura img { display: block; width: 100%; height: 100%; object-fit: contain; }

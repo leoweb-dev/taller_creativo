@@ -19,6 +19,10 @@ python -m http.server 8000
 
 y abre <http://localhost:8000>. También funciona publicándolo gratis en GitHub Pages.
 
+## Catálogo de imágenes
+
+En **Imágenes**, entra en una carpeta temática para explorar sus dibujos. Las imágenes que subas se guardan en la carpeta abierta y quedan almacenadas en ese navegador para esta dirección de la aplicación; no se copian a las carpetas del proyecto ni se comparten automáticamente con otros dispositivos.
+
 ## Selección y objetos movibles
 
 El lienzo tiene dos capas: los **trazos** (pincel, lápiz, spray, borrador, relleno y formas) y los **objetos** (texto, sellos e imágenes), que se dibujan encima.

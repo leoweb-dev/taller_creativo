@@ -47,6 +47,11 @@ const Dibujo = (() => {
   let temporizadorAviso;
   let historial = [];
   let indice = -1;
+  let baseImagenes;
+  let promesaBaseImagenes;
+  let cargaInicialImagenes;
+  let imagenesGuardadas = [];
+  let categoriaActual = 'animales';
 
   /* ---------- Utilidades ---------- */
   function posicion(ev) {
@@ -312,6 +317,88 @@ const Dibujo = (() => {
   }
 
   /* ---------- Catálogo y subida de imágenes ---------- */
+  function abrirBaseImagenes() {
+    if (promesaBaseImagenes) return promesaBaseImagenes;
+    if (!window.indexedDB) {
+      return Promise.reject(new Error('Este navegador no permite guardar imágenes.'));
+    }
+
+    promesaBaseImagenes = new Promise((resolve, reject) => {
+      let solicitud;
+      try {
+        solicitud = window.indexedDB.open('tallerCreativoImagenes', 1);
+      } catch (error) {
+        reject(error);
+        return;
+      }
+
+      solicitud.onupgradeneeded = () => {
+        const db = solicitud.result;
+        if (!db.objectStoreNames.contains('imagenes')) {
+          db.createObjectStore('imagenes', { keyPath: 'id' });
+        }
+      };
+      solicitud.onsuccess = () => {
+        baseImagenes = solicitud.result;
+        baseImagenes.onversionchange = () => baseImagenes.close();
+        resolve(baseImagenes);
+      };
+      solicitud.onerror = () => reject(solicitud.error || new Error('No se pudo abrir el catálogo.'));
+    }).catch((error) => {
+      promesaBaseImagenes = null;
+      throw error;
+    });
+
+    return promesaBaseImagenes;
+  }
+
+  function cargarImagenesGuardadas() {
+    return abrirBaseImagenes().then((db) => new Promise((resolve, reject) => {
+      const tx = db.transaction('imagenes', 'readonly');
+      const solicitud = tx.objectStore('imagenes').getAll();
+      solicitud.onsuccess = () => resolve(solicitud.result || []);
+      solicitud.onerror = () => reject(solicitud.error || new Error('No se pudieron leer las imágenes.'));
+      tx.onabort = () => reject(tx.error || new Error('No se pudieron leer las imágenes.'));
+    }));
+  }
+
+  function guardarImagen(imagen) {
+    return abrirBaseImagenes().then((db) => new Promise((resolve, reject) => {
+      const tx = db.transaction('imagenes', 'readwrite');
+      tx.objectStore('imagenes').put(imagen);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('No se pudo guardar la imagen.'));
+      tx.onabort = () => reject(tx.error || new Error('No se pudo guardar la imagen.'));
+    }));
+  }
+
+  function nombreCategoria(id) {
+    const categorias = (typeof CATEGORIAS_IMAGENES !== 'undefined') ? CATEGORIAS_IMAGENES : [];
+    const categoria = categorias.find((item) => item.id === id);
+    return categoria ? categoria.nombre : id;
+  }
+
+  function actualizarCarpetas() {
+    const cont = document.getElementById('carpetas-imagenes');
+    cont.replaceChildren();
+    const categorias = (typeof CATEGORIAS_IMAGENES !== 'undefined') ? CATEGORIAS_IMAGENES : [];
+
+    categorias.forEach((categoria) => {
+      const cantidadCatalogo = (typeof CATALOGO_IMAGENES !== 'undefined')
+        ? CATALOGO_IMAGENES.filter((item) => item.categoria === categoria.id).length
+        : 0;
+      const cantidadSubidas = imagenesGuardadas.filter((item) => item.categoria === categoria.id).length;
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'carpeta-imagenes';
+      boton.textContent = categoria.nombre + ' (' + (cantidadCatalogo + cantidadSubidas) + ')';
+      boton.setAttribute('aria-pressed', String(categoria.id === categoriaActual));
+      boton.classList.toggle('activa', categoria.id === categoriaActual);
+      boton.addEventListener('click', () => mostrarCarpeta(categoria.id));
+      cont.appendChild(boton);
+    });
+  }
+
   function marcarMiniatura(boton) {
     document.querySelectorAll('#catalogo-imagenes .miniatura').forEach((b) => {
       b.classList.toggle('activa', b === boton);
@@ -336,6 +423,7 @@ const Dibujo = (() => {
   function agregarMiniatura(src, titulo) {
     const cont = document.getElementById('catalogo-imagenes');
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'miniatura';
     b.title = titulo;
     const im = document.createElement('img');
@@ -344,35 +432,88 @@ const Dibujo = (() => {
     b.appendChild(im);
     b.addEventListener('click', () => seleccionarImagen(src, b));
     cont.appendChild(b);
-    document.getElementById('catalogo-vacio').hidden = true;
     return b;
   }
 
-  function construirImagenes() {
+  function mostrarCarpeta(id) {
+    categoriaActual = id;
+    actualizarCarpetas();
+    document.getElementById('carpeta-destino').textContent =
+      'Las imágenes que subas se guardarán en ' + nombreCategoria(id) + '.';
+
+    const cont = document.getElementById('catalogo-imagenes');
+    cont.replaceChildren();
     const lista = (typeof CATALOGO_IMAGENES !== 'undefined') ? CATALOGO_IMAGENES : [];
-    lista.forEach((item) => {
+    let cantidad = 0;
+    lista.filter((item) => item.categoria === id).forEach((item) => {
       let titulo = item.nombre || item.archivo;
       if (item.autor) titulo += ' — ' + item.autor;
       if (item.licencia) titulo += ' (' + item.licencia + ')';
       agregarMiniatura(item.archivo, titulo);
+      cantidad++;
     });
 
+    imagenesGuardadas.filter((item) => item.categoria === id).forEach((item) => {
+      agregarMiniatura(item.src, item.nombre);
+      cantidad++;
+    });
+    const vacio = document.getElementById('catalogo-vacio');
+    vacio.hidden = cantidad > 0;
+    if (cantidad === 0) vacio.textContent = 'Esta carpeta aún no tiene imágenes. Sube una para agregarla aquí.';
+  }
+
+  function construirImagenes() {
     const entrada = document.getElementById('archivo-imagen');
     document.getElementById('btn-subir-imagen').addEventListener('click', () => entrada.click());
     entrada.addEventListener('change', () => {
-      Array.from(entrada.files).forEach((archivo) => {
-        if (!archivo.type.startsWith('image/')) {
-          mostrarAviso('"' + archivo.name + '" no es una imagen.');
-          return;
-        }
-        const lector = new FileReader();
-        lector.onload = () => {
-          const boton = agregarMiniatura(lector.result, archivo.name);
-          seleccionarImagen(lector.result, boton);
-        };
-        lector.readAsDataURL(archivo);
-      });
+      const archivos = Array.from(entrada.files);
+      const categoriaDestino = categoriaActual;
       entrada.value = '';   // permite volver a elegir el mismo archivo
+      cargaInicialImagenes.then(() => {
+        archivos.forEach((archivo) => {
+          if (!archivo.type.startsWith('image/')) {
+            mostrarAviso('"' + archivo.name + '" no es una imagen.');
+            return;
+          }
+          const lector = new FileReader();
+          lector.onload = async () => {
+            try {
+              const imagen = {
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+                categoria: categoriaDestino,
+                nombre: archivo.name,
+                src: lector.result
+              };
+              await guardarImagen(imagen);
+              imagenesGuardadas.push(imagen);
+              actualizarCarpetas();
+              if (categoriaActual === categoriaDestino) {
+                mostrarCarpeta(categoriaDestino);
+                const boton = document.querySelector('#catalogo-imagenes .miniatura:last-child');
+                seleccionarImagen(imagen.src, boton);
+              }
+            } catch (error) {
+              mostrarAviso('No se pudo guardar "' + archivo.name + '" en este navegador: ' + error.message);
+            }
+          };
+          lector.onerror = () => mostrarAviso('No se pudo leer el archivo "' + archivo.name + '".');
+          lector.readAsDataURL(archivo);
+        });
+      });
+    });
+
+    cargaInicialImagenes = cargarImagenesGuardadas().then((imagenes) => {
+      const categorias = (typeof CATEGORIAS_IMAGENES !== 'undefined') ? CATEGORIAS_IMAGENES : [];
+      imagenesGuardadas = imagenes.map((item) => ({
+        ...item,
+        categoria: categorias.some((categoria) => categoria.id === item.categoria)
+          ? item.categoria
+          : 'otros'
+      }));
+      mostrarCarpeta(categoriaActual);
+    }).catch((error) => {
+      mostrarAviso('No se pudieron cargar las imágenes guardadas: ' + error.message);
+      mostrarCarpeta(categoriaActual);
     });
   }
 

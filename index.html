@@ -72,11 +72,13 @@
         <h2>Imágenes</h2>
         <button id="btn-subir-imagen">📂 Subir imagen</button>
         <input type="file" id="archivo-imagen" accept="image/*" multiple hidden>
+        <p class="ayuda" id="carpeta-destino"></p>
+        <div class="grupo carpetas-imagenes" id="carpetas-imagenes" aria-label="Carpetas temáticas"></div>
         <label class="campo">Tamaño: <span id="tam-imagen-valor">180</span> px
           <input type="range" id="tam-imagen" min="30" max="700" value="180">
         </label>
         <div class="grupo catalogo" id="catalogo-imagenes"></div>
-        <p class="ayuda" id="catalogo-vacio">Aún no hay imágenes en el catálogo. Sube una o agrégalas en la carpeta <code>img/</code> (ver <code>js/catalogo.js</code>).</p>
+        <p class="ayuda" id="catalogo-vacio" hidden>Esta carpeta aún no tiene imágenes. Sube una para agregarla aquí.</p>
         <p class="aviso" id="aviso-imagenes" role="status"></p>
 
         <h2>Acciones</h2>
