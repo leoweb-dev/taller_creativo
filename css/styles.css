@@ -196,6 +196,21 @@ input[type="range"] { width: 80%; }
 .aviso { font-size: .85rem; color: var(--acento-oscuro); min-height: 1em; margin: 6px 0 0; }
 #fuente-texto { width: 100%; }
 
+@media (min-width: 801px) {
+  #vista-dibujo .panel-derecho {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #vista-dibujo .panel-derecho .catalogo {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    align-content: flex-start;
+  }
+  #vista-dibujo .panel-derecho .aviso:empty { display: none; }
+}
+
 /* ---------- Escritura ---------- */
 .area-editor {
   flex: 1;
