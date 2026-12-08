@@ -17,79 +17,83 @@
 
   <main>
     <!-- ===================== VISTA: DIBUJO ===================== -->
-    <section id="vista-dibujo" class="vista activa">
-      <aside class="panel-herramientas panel-lateral panel-izquierdo">
-        <h2>Herramientas</h2>
-        <div class="grupo" id="herramientas">
-          <button class="herramienta activa" data-herramienta="pincel" title="Pincel">🖌️</button>
-          <button class="herramienta" data-herramienta="lapiz" title="Lápiz">✏️</button>
-          <button class="herramienta" data-herramienta="spray" title="Spray">💨</button>
-          <button class="herramienta" data-herramienta="borrador" title="Borrador">🧽</button>
-          <button class="herramienta" data-herramienta="relleno" title="Relleno">🪣</button>
-          <button class="herramienta" data-herramienta="linea" title="Línea">📏</button>
-          <button class="herramienta" data-herramienta="rectangulo" title="Rectángulo">⬜</button>
-          <button class="herramienta" data-herramienta="circulo" title="Círculo">⚪</button>
-          <button class="herramienta" data-herramienta="sello" title="Sello">⭐</button>
-          <button class="herramienta" data-herramienta="texto" title="Texto">🔤</button>
-          <button class="herramienta" data-herramienta="imagen" title="Imagen">🖼️</button>
-          <button class="herramienta" data-herramienta="seleccion" title="Seleccionar y mover">👆</button>
-        </div>
-        <p class="ayuda">👆 Selecciona un texto, sello o imagen y arrástralo para moverlo. La tecla Suprimir lo elimina.</p>
+    <section id="vista-dibujo" class="vista vista-dibujo activa">
+      <div class="dibujo-principal">
+        <aside class="panel-herramientas panel-lateral panel-izquierdo">
+          <h2>Herramientas</h2>
+          <div class="grupo" id="herramientas">
+            <button class="herramienta activa" data-herramienta="pincel" title="Pincel">🖌️</button>
+            <button class="herramienta" data-herramienta="lapiz" title="Lápiz">✏️</button>
+            <button class="herramienta" data-herramienta="spray" title="Spray">💨</button>
+            <button class="herramienta" data-herramienta="borrador" title="Borrador">🧽</button>
+            <button class="herramienta" data-herramienta="relleno" title="Relleno">🪣</button>
+            <button class="herramienta" data-herramienta="linea" title="Línea">📏</button>
+            <button class="herramienta" data-herramienta="rectangulo" title="Rectángulo">⬜</button>
+            <button class="herramienta" data-herramienta="circulo" title="Círculo">⚪</button>
+            <button class="herramienta" data-herramienta="sello" title="Sello">⭐</button>
+            <button class="herramienta" data-herramienta="texto" title="Texto">🔤</button>
+            <button class="herramienta" data-herramienta="imagen" title="Imagen">🖼️</button>
+            <button class="herramienta" data-herramienta="seleccion" title="Seleccionar y mover">👆</button>
+          </div>
+          <p class="ayuda">👆 Selecciona un texto, sello o imagen y arrástralo para moverlo. La tecla Suprimir lo elimina.</p>
 
-        <h2>Color</h2>
+          <h2>Sellos</h2>
+          <div class="grupo" id="sellos"></div>
+
+          <h2>Grosor</h2>
+          <input type="range" id="grosor" min="1" max="60" value="8">
+          <span id="grosor-valor">8</span> px
+
+          <h2>Acciones</h2>
+          <div class="grupo acciones">
+            <button id="btn-deshacer">↩️ Deshacer</button>
+            <button id="btn-rehacer">↪️ Rehacer</button>
+            <button id="btn-eliminar-seleccion">❌ Quitar objeto</button>
+            <button id="btn-limpiar">🗑️ Limpiar</button>
+            <button id="btn-guardar-png">💾 Guardar PNG</button>
+          </div>
+        </aside>
+
+        <div class="area-lienzo">
+          <div class="contenedor-lienzo" id="contenedor-lienzo">
+            <canvas id="lienzo" width="1200" height="800"></canvas>
+          </div>
+        </div>
+
+        <aside class="panel-herramientas panel-lateral panel-derecho">
+          <h2>Texto</h2>
+          <select id="fuente-texto">
+            <option value="Georgia, serif">Clásica</option>
+            <option value="'Comic Sans MS', 'Comic Neue', cursive">Divertida</option>
+            <option value="'Trebuchet MS', sans-serif">Moderna</option>
+            <option value="'Courier New', monospace">Máquina de escribir</option>
+          </select>
+          <label class="campo">Tamaño: <span id="tam-texto-valor">40</span> px
+            <input type="range" id="tam-texto" min="12" max="150" value="40">
+          </label>
+          <p class="ayuda">Elige 🔤, haz clic en el dibujo, escribe y pulsa Enter.</p>
+
+          <h2>Imágenes</h2>
+          <button id="btn-subir-imagen">📂 Subir imagen</button>
+          <input type="file" id="archivo-imagen" accept="image/*" multiple hidden>
+          <p class="ayuda" id="carpeta-destino"></p>
+          <div class="grupo carpetas-imagenes" id="carpetas-imagenes" aria-label="Carpetas temáticas"></div>
+          <label class="campo">Tamaño: <span id="tam-imagen-valor">180</span> px
+            <input type="range" id="tam-imagen" min="30" max="700" value="180">
+          </label>
+          <div class="grupo catalogo" id="catalogo-imagenes"></div>
+          <p class="ayuda" id="catalogo-vacio" hidden>Esta carpeta aún no tiene imágenes. Sube una para agregarla aquí.</p>
+          <p class="aviso" id="aviso-imagenes" role="status"></p>
+        </aside>
+      </div>
+
+      <div class="barra-colores" aria-label="Colores del dibujo">
+        <h2>Colores</h2>
         <div class="grupo" id="paleta"></div>
         <label class="campo">Personalizado
           <input type="color" id="color-personalizado" value="#e63946">
         </label>
-
-        <h2>Grosor</h2>
-        <input type="range" id="grosor" min="1" max="60" value="8">
-        <span id="grosor-valor">8</span> px
-      </aside>
-
-      <div class="area-lienzo">
-        <div class="contenedor-lienzo" id="contenedor-lienzo">
-          <canvas id="lienzo" width="1200" height="800"></canvas>
-        </div>
       </div>
-
-      <aside class="panel-herramientas panel-lateral panel-derecho">
-        <h2>Sellos</h2>
-        <div class="grupo" id="sellos"></div>
-
-        <h2>Texto</h2>
-        <select id="fuente-texto">
-          <option value="Georgia, serif">Clásica</option>
-          <option value="'Comic Sans MS', 'Comic Neue', cursive">Divertida</option>
-          <option value="'Trebuchet MS', sans-serif">Moderna</option>
-          <option value="'Courier New', monospace">Máquina de escribir</option>
-        </select>
-        <label class="campo">Tamaño: <span id="tam-texto-valor">40</span> px
-          <input type="range" id="tam-texto" min="12" max="150" value="40">
-        </label>
-        <p class="ayuda">Elige 🔤, haz clic en el dibujo, escribe y pulsa Enter.</p>
-
-        <h2>Imágenes</h2>
-        <button id="btn-subir-imagen">📂 Subir imagen</button>
-        <input type="file" id="archivo-imagen" accept="image/*" multiple hidden>
-        <p class="ayuda" id="carpeta-destino"></p>
-        <div class="grupo carpetas-imagenes" id="carpetas-imagenes" aria-label="Carpetas temáticas"></div>
-        <label class="campo">Tamaño: <span id="tam-imagen-valor">180</span> px
-          <input type="range" id="tam-imagen" min="30" max="700" value="180">
-        </label>
-        <div class="grupo catalogo" id="catalogo-imagenes"></div>
-        <p class="ayuda" id="catalogo-vacio" hidden>Esta carpeta aún no tiene imágenes. Sube una para agregarla aquí.</p>
-        <p class="aviso" id="aviso-imagenes" role="status"></p>
-
-        <h2>Acciones</h2>
-        <div class="grupo acciones">
-          <button id="btn-deshacer">↩️ Deshacer</button>
-          <button id="btn-rehacer">↪️ Rehacer</button>
-          <button id="btn-eliminar-seleccion">❌ Quitar objeto</button>
-          <button id="btn-limpiar">🗑️ Limpiar</button>
-          <button id="btn-guardar-png">💾 Guardar PNG</button>
-        </div>
-      </aside>
     </section>
 
     <!-- ===================== VISTA: ESCRITURA ===================== -->
