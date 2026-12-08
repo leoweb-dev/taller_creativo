@@ -32,7 +32,7 @@ const Dibujo = (() => {
     dibujando: false,
     arrastrando: false,    // moviendo un objeto con la selección
     huboMovimiento: false,
-    desplazamiento: null,  // distancia entre el clic y el centro/ancla del objeto
+    desplazamientos: null,
     inicio: null,
     ultimo: null,
     instantanea: null      // para previsualizar formas
@@ -41,7 +41,9 @@ const Dibujo = (() => {
   let lienzo, ctx;           // lienzo visible
   let capaBase, cb;          // capa de trazos (fuera de pantalla)
   let objetos = [];          // texto, sellos e imágenes (el último se dibuja encima)
-  let seleccionado = null;
+  let seleccionados = [];
+  let puntoInicioSeleccion = null;
+  let marcoSeleccion = null;
   let entradaTexto = null;   // <input> flotante para escribir
   let textoActivo = null;    // datos del texto que se está escribiendo
   let temporizadorAviso;
@@ -92,7 +94,9 @@ const Dibujo = (() => {
     indice = i;
     cb.putImageData(historial[indice].base, 0, 0);
     objetos = historial[indice].objetos.map((o) => ({ ...o }));
-    seleccionado = null;
+    seleccionados = [];
+    puntoInicioSeleccion = null;
+    marcoSeleccion = null;
     render();
   }
 
@@ -140,10 +144,22 @@ const Dibujo = (() => {
     ctx.restore();
   }
 
+  function dibujarMarcoSeleccion(c) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(42, 157, 143, .12)';
+    ctx.strokeStyle = '#2a9d8f';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.fillRect(c.x, c.y, c.w, c.h);
+    ctx.strokeRect(c.x, c.y, c.w, c.h);
+    ctx.restore();
+  }
+
   function render() {
     ctx.drawImage(capaBase, 0, 0);
     objetos.forEach(dibujarObjeto);
-    if (seleccionado) dibujarSeleccion(seleccionado);
+    seleccionados.forEach(dibujarSeleccion);
+    if (marcoSeleccion) dibujarMarcoSeleccion(marcoSeleccion);
   }
 
   function objetoEn(p) {
@@ -164,12 +180,13 @@ const Dibujo = (() => {
   }
 
   function eliminarSeleccion() {
-    if (!seleccionado) {
-      mostrarAviso('Primero selecciona un objeto con la herramienta 👆.');
+    if (!seleccionados.length) {
+      mostrarAviso('Primero selecciona uno o varios objetos con la herramienta 👆.');
       return;
     }
-    objetos = objetos.filter((o) => o !== seleccionado);
-    seleccionado = null;
+    const seleccion = new Set(seleccionados);
+    objetos = objetos.filter((o) => !seleccion.has(o));
+    seleccionados = [];
     guardarEstado();
     render();
   }
@@ -534,11 +551,20 @@ const Dibujo = (() => {
 
     switch (estado.herramienta) {
       case 'seleccion': {
-        seleccionado = objetoEn(p);
-        if (seleccionado) {
+        const objeto = objetoEn(p);
+        if (objeto) {
+          if (!seleccionados.includes(objeto)) seleccionados = [objeto];
           estado.arrastrando = true;
           estado.huboMovimiento = false;
-          estado.desplazamiento = { x: p.x - seleccionado.x, y: p.y - seleccionado.y };
+          estado.desplazamientos = seleccionados.map((o) => ({
+            objeto: o,
+            x: p.x - o.x,
+            y: p.y - o.y
+          }));
+        } else {
+          seleccionados = [];
+          puntoInicioSeleccion = p;
+          marcoSeleccion = { x: p.x, y: p.y, w: 0, h: 0 };
         }
         render();
         return;
@@ -578,10 +604,22 @@ const Dibujo = (() => {
   function alMover(ev) {
     const p = posicion(ev);
 
-    if (estado.arrastrando && seleccionado) {
-      seleccionado.x = p.x - estado.desplazamiento.x;
-      seleccionado.y = p.y - estado.desplazamiento.y;
+    if (estado.arrastrando && estado.desplazamientos) {
+      estado.desplazamientos.forEach((desplazamiento) => {
+        desplazamiento.objeto.x = p.x - desplazamiento.x;
+        desplazamiento.objeto.y = p.y - desplazamiento.y;
+      });
       estado.huboMovimiento = true;
+      render();
+      return;
+    }
+    if (puntoInicioSeleccion) {
+      marcoSeleccion = {
+        x: Math.min(puntoInicioSeleccion.x, p.x),
+        y: Math.min(puntoInicioSeleccion.y, p.y),
+        w: Math.abs(p.x - puntoInicioSeleccion.x),
+        h: Math.abs(p.y - puntoInicioSeleccion.y)
+      };
       render();
       return;
     }
@@ -617,10 +655,23 @@ const Dibujo = (() => {
   function alSoltar() {
     if (estado.arrastrando) {
       estado.arrastrando = false;
+      estado.desplazamientos = null;
       if (estado.huboMovimiento) {
         estado.huboMovimiento = false;
         guardarEstado();
       }
+      return;
+    }
+    if (puntoInicioSeleccion) {
+      const marco = marcoSeleccion;
+      seleccionados = marco ? objetos.filter((o) => {
+        const c = cajaDe(o);
+        return c.x >= marco.x && c.y >= marco.y &&
+          c.x + c.w <= marco.x + marco.w && c.y + c.h <= marco.y + marco.h;
+      }) : [];
+      puntoInicioSeleccion = null;
+      marcoSeleccion = null;
+      render();
       return;
     }
     if (!estado.dibujando) return;
@@ -674,8 +725,8 @@ const Dibujo = (() => {
   function elegirHerramienta(h) {
     confirmarTexto();
     estado.herramienta = h;
-    if (h !== 'seleccion' && seleccionado) {
-      seleccionado = null;
+    if (h !== 'seleccion' && seleccionados.length) {
+      seleccionados = [];
       render();
     }
     lienzo.style.cursor = h === 'seleccion' ? 'default' : (h === 'texto' ? 'text' : 'crosshair');
@@ -686,20 +737,22 @@ const Dibujo = (() => {
     cb.fillStyle = '#ffffff';
     cb.fillRect(0, 0, capaBase.width, capaBase.height);
     objetos = [];
-    seleccionado = null;
+    seleccionados = [];
+    puntoInicioSeleccion = null;
+    marcoSeleccion = null;
     guardarEstado();
     render();
   }
 
   // Imagen del dibujo completo (sin el recuadro de selección)
   function exportarDataURL() {
-    const habia = seleccionado;
-    seleccionado = null;
+    const habia = seleccionados;
+    seleccionados = [];
     render();
     try {
       return lienzo.toDataURL('image/png');
     } finally {
-      seleccionado = habia;
+      seleccionados = habia;
       render();
     }
   }
@@ -784,7 +837,7 @@ const Dibujo = (() => {
         return;
       }
       const tag = document.activeElement ? document.activeElement.tagName : '';
-      if ((ev.key === 'Delete' || ev.key === 'Backspace') && seleccionado &&
+      if ((ev.key === 'Delete' || ev.key === 'Backspace') && seleccionados.length &&
           !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
         ev.preventDefault();
         eliminarSeleccion();

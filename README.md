@@ -28,7 +28,8 @@ En **Imágenes**, entra en una carpeta temática para explorar sus dibujos. Las 
 El lienzo tiene dos capas: los **trazos** (pincel, lápiz, spray, borrador, relleno y formas) y los **objetos** (texto, sellos e imágenes), que se dibujan encima.
 
 - Con 👆 haz clic en un objeto para seleccionarlo (aparece un recuadro) y arrástralo para moverlo.
-- **Suprimir** o el botón **Quitar objeto** lo elimina.
+- Arrastra desde un espacio vacío para encerrar varios objetos en un marco; quedan seleccionados los que estén completamente dentro. Arrastra cualquiera de ellos para moverlos juntos.
+- **Suprimir** o el botón **Quitar selección** elimina todos los objetos seleccionados.
 - El borrador y el relleno actúan solo sobre los trazos, no sobre los objetos.
 - Los objetos se apilan en el orden en que se colocan; el último queda arriba.
 - Deshacer/rehacer incluye los movimientos y eliminaciones de objetos.
