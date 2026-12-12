@@ -41,8 +41,12 @@
           <div class="grupo" id="sellos"></div>
 
           <h2>Grosor</h2>
-          <input type="range" id="grosor" min="1" max="60" value="8">
-          <span id="grosor-valor">8</span> px
+          <div class="grupo opciones-tamano" id="grosor" aria-label="Grosor del pincel">
+            <button type="button" class="opcion-tamano" data-valor="4" title="Fino"><span class="linea-grosor linea-fina"></span><span>Fino</span></button>
+            <button type="button" class="opcion-tamano activa" data-valor="8" title="Mediano"><span class="linea-grosor linea-mediana"></span><span>Mediano</span></button>
+            <button type="button" class="opcion-tamano" data-valor="16" title="Grueso"><span class="linea-grosor linea-gruesa"></span><span>Grueso</span></button>
+            <button type="button" class="opcion-tamano" data-valor="30" title="Muy grueso"><span class="linea-grosor linea-muy-gruesa"></span><span>Muy grueso</span></button>
+          </div>
 
           <h2>Acciones</h2>
           <div class="grupo acciones">
@@ -68,9 +72,12 @@
             <option value="'Trebuchet MS', sans-serif">Moderna</option>
             <option value="'Courier New', monospace">Máquina de escribir</option>
           </select>
-          <label class="campo">Tamaño: <span id="tam-texto-valor">40</span> px
-            <input type="range" id="tam-texto" min="12" max="150" value="40">
-          </label>
+          <div class="grupo opciones-tamano" id="tam-texto" aria-label="Tamaño del texto">
+            <button type="button" class="opcion-tamano" data-valor="24" title="Texto pequeño"><span class="texto-muestra texto-pequeno">A</span><span>Pequeño</span></button>
+            <button type="button" class="opcion-tamano activa" data-valor="40" title="Texto mediano"><span class="texto-muestra texto-mediano">A</span><span>Mediano</span></button>
+            <button type="button" class="opcion-tamano" data-valor="70" title="Texto grande"><span class="texto-muestra texto-grande">A</span><span>Grande</span></button>
+            <button type="button" class="opcion-tamano" data-valor="110" title="Texto muy grande"><span class="texto-muestra texto-muy-grande">A</span><span>Muy grande</span></button>
+          </div>
           <p class="ayuda">Elige 🔤, haz clic en el dibujo, escribe y pulsa Enter.</p>
 
           <h2>Imágenes</h2>
@@ -78,9 +85,12 @@
           <input type="file" id="archivo-imagen" accept="image/*" multiple hidden>
           <p class="ayuda" id="carpeta-destino"></p>
           <div class="grupo carpetas-imagenes" id="carpetas-imagenes" aria-label="Carpetas temáticas"></div>
-          <label class="campo">Tamaño: <span id="tam-imagen-valor">180</span> px
-            <input type="range" id="tam-imagen" min="30" max="700" value="180">
-          </label>
+          <div class="grupo opciones-tamano" id="tam-imagen" aria-label="Tamaño de las imágenes">
+            <button type="button" class="opcion-tamano" data-valor="100" title="Imagen pequeña"><span class="imagen-muestra imagen-pequena"></span><span>Pequeña</span></button>
+            <button type="button" class="opcion-tamano activa" data-valor="180" title="Imagen mediana"><span class="imagen-muestra imagen-mediana"></span><span>Mediana</span></button>
+            <button type="button" class="opcion-tamano" data-valor="300" title="Imagen grande"><span class="imagen-muestra imagen-grande"></span><span>Grande</span></button>
+            <button type="button" class="opcion-tamano" data-valor="500" title="Imagen muy grande"><span class="imagen-muestra imagen-muy-grande"></span><span>Muy grande</span></button>
+          </div>
           <div class="grupo catalogo" id="catalogo-imagenes"></div>
           <p class="ayuda" id="catalogo-vacio" hidden>Esta carpeta aún no tiene imágenes. Sube una para agregarla aquí.</p>
           <p class="aviso" id="aviso-imagenes" role="status"></p>

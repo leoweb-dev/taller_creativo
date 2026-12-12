@@ -327,8 +327,8 @@ const Dibujo = (() => {
       mostrarAviso('Primero elige una imagen del panel o sube una desde tu equipo.');
       return;
     }
-    const ancho0 = img.naturalWidth || 300;
-    const alto0 = img.naturalHeight || 300;
+    const ancho0 = img.anchoOriginal || img.naturalWidth || 300;
+    const alto0 = img.altoOriginal || img.naturalHeight || 300;
     const k = estado.tamImagen / Math.max(ancho0, alto0);
     agregarObjeto({ tipo: 'imagen', img, x: p.x, y: p.y, w: ancho0 * k, h: alto0 * k });
   }
@@ -422,13 +422,43 @@ const Dibujo = (() => {
     });
   }
 
+  async function obtenerDimensionesSvg(src) {
+    if (!src.toLowerCase().includes('.svg') && !src.startsWith('data:image/svg')) return null;
+    try {
+      const respuesta = await fetch(src);
+      if (!respuesta.ok) return null;
+      const texto = await respuesta.text();
+      const coincidenciaViewBox = texto.match(/viewBox\s*=\s*["']([^"']+)["']/i);
+      if (coincidenciaViewBox) {
+        const valores = coincidenciaViewBox[1].trim().split(/[\s,]+/).map(Number);
+        if (valores.length === 4 && valores[2] > 0 && valores[3] > 0) {
+          return { ancho: valores[2], alto: valores[3] };
+        }
+      }
+      const aperturaSvg = texto.match(/<svg\b[^>]*>/i);
+      if (aperturaSvg) {
+        const ancho = aperturaSvg[0].match(/\bwidth\s*=\s*["']([\d.]+)/i);
+        const alto = aperturaSvg[0].match(/\bheight\s*=\s*["']([\d.]+)/i);
+        if (ancho && alto) return { ancho: Number(ancho[1]), alto: Number(alto[1]) };
+      }
+    } catch (error) {
+      return null;
+    }
+    return null;
+  }
+
   function seleccionarImagen(src, boton) {
     if (!src.startsWith('data:') && location.protocol === 'file:') {
       mostrarAviso(MSG_FILE);
       return;
     }
     const img = new Image();
-    img.onload = () => {
+    img.onload = async () => {
+      const dimensiones = await obtenerDimensionesSvg(src);
+      if (dimensiones) {
+        img.anchoOriginal = dimensiones.ancho;
+        img.altoOriginal = dimensiones.alto;
+      }
       estado.imagen = img;
       elegirHerramienta('imagen');
       marcarMiniatura(boton);
@@ -764,12 +794,17 @@ const Dibujo = (() => {
     a.click();
   }
 
-  function enlazarRango(idRango, idValor, alCambiar) {
-    const rango = document.getElementById(idRango);
-    const valor = document.getElementById(idValor);
-    rango.addEventListener('input', () => {
-      valor.textContent = rango.value;
-      alCambiar(Number(rango.value));
+  function enlazarOpciones(idContenedor, alCambiar) {
+    const contenedor = document.getElementById(idContenedor);
+    contenedor.querySelectorAll('.opcion-tamano').forEach((opcion) => {
+      opcion.addEventListener('click', () => {
+        contenedor.querySelectorAll('.opcion-tamano').forEach((otra) => {
+          otra.classList.toggle('activa', otra === opcion);
+          otra.setAttribute('aria-pressed', String(otra === opcion));
+        });
+        alCambiar(Number(opcion.dataset.valor));
+      });
+      opcion.setAttribute('aria-pressed', String(opcion.classList.contains('activa')));
     });
   }
 
@@ -806,9 +841,9 @@ const Dibujo = (() => {
       b.addEventListener('click', () => elegirHerramienta(b.dataset.herramienta));
     });
 
-    enlazarRango('grosor', 'grosor-valor', (v) => { estado.grosor = v; });
-    enlazarRango('tam-texto', 'tam-texto-valor', (v) => { estado.tamTexto = v; });
-    enlazarRango('tam-imagen', 'tam-imagen-valor', (v) => { estado.tamImagen = v; });
+    enlazarOpciones('grosor', (v) => { estado.grosor = v; });
+    enlazarOpciones('tam-texto', (v) => { estado.tamTexto = v; });
+    enlazarOpciones('tam-imagen', (v) => { estado.tamImagen = v; });
 
     const selFuente = document.getElementById('fuente-texto');
     estado.fuente = selFuente.value;
