@@ -329,7 +329,7 @@ const Dibujo = (() => {
     }
     const ancho0 = img.anchoOriginal || img.naturalWidth || 300;
     const alto0 = img.altoOriginal || img.naturalHeight || 300;
-    const k = estado.tamImagen / Math.max(ancho0, alto0);
+    const k = estado.tamImagen / ancho0;
     agregarObjeto({ tipo: 'imagen', img, x: p.x, y: p.y, w: ancho0 * k, h: alto0 * k });
   }
 
